@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Pronunciation"/>
+<title>Pronunciation Helper</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --purple: #7C6FF7;
+  --purple-light: #EEF0FF;
+  --purple-dark: #4A43B0;
+  --red: #EF4444;
+  --red-light: #FEF2F2;
+  --teal: #0F766E;
+  --teal-light: #F0FDFA;
+  --teal-border: #99F6E4;
+  --bg: #F5F4FF;
+  --card: #FFFFFF;
+  --text: #1C1917;
+  --muted: #6B7280;
+  --border: #E5E7EB;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --touch: 52px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 3rem; }
+
+/* HERO */
+.hero { background: linear-gradient(135deg, #7C6FF7, #A78BFA 55%, #F472B6); padding: 2rem 1.25rem 3.5rem; text-align: center; position: relative; overflow: hidden; }
+.hero::before { content:''; position:absolute; top:-50px; right:-50px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,0.1); }
+.hero::after  { content:''; position:absolute; bottom:-40px; left:-40px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,0.07); }
+.hero-icon { font-size: 3.2rem; display: block; margin-bottom: 10px; position: relative; }
+.hero h1 { font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 5px; position: relative; }
+.hero p  { font-size: 0.92rem; color: rgba(255,255,255,0.85); position: relative; }
+
+/* CONTAINER */
+.container { padding: 0 14px; max-width: 600px; margin: 0 auto; }
+
+/* VOICE CARD */
+.voice-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  padding: 14px 16px;
+  margin-top: -1.4rem;
+  position: relative; z-index: 2;
+  box-shadow: 0 4px 24px rgba(124,111,247,0.13);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.voice-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.voice-label { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.voice-card select {
+  flex: 1; min-width: 0;
+  font-family: 'Nunito', sans-serif; font-size: 14px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--bg); color: var(--text);
+  outline: none;
+  height: var(--touch);
+}
+.btn-test {
+  font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700;
+  height: var(--touch); padding: 0 18px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--purple);
+  background: var(--purple-light); color: var(--purple-dark);
+  cursor: pointer; white-space: nowrap;
+}
+.btn-test:active { background: var(--purple); color: #fff; }
+
+/* TABS */
+.tabs-wrap { margin: 16px 0 10px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.tabs-wrap::-webkit-scrollbar { display: none; }
+.tab {
+  font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700;
+  padding: 0 18px; height: 40px; flex-shrink: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--card); color: var(--muted);
+  cursor: pointer; white-space: nowrap;
+}
+.tab.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+/* DETAIL CARD */
+.detail-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 2px solid var(--purple);
+  padding: 18px;
+  margin-bottom: 14px;
+  display: none;
+  box-shadow: 0 4px 24px rgba(124,111,247,0.12);
+}
+.detail-card.show { display: block; }
+.detail-word { font-size: 2.2rem; font-weight: 800; color: var(--text); margin-bottom: 2px; line-height: 1.1; }
+.detail-phonetic { font-size: 1rem; color: var(--purple); font-weight: 700; margin-bottom: 12px; letter-spacing: 0.04em; }
+.detail-tip {
+  font-size: 14px; color: var(--muted); line-height: 1.65;
+  background: var(--purple-light);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+}
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-speak {
+  flex: 1; min-width: 140px;
+  font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px;
+  height: var(--touch);
+  background: var(--purple); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-speak:active { background: var(--purple-dark); }
+.btn-speak:disabled { opacity: 0.45; }
+.btn-slow {
+  flex: 1; min-width: 120px;
+  font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 15px;
+  height: var(--touch);
+  background: var(--teal-light); color: var(--teal);
+  border: 1.5px solid var(--teal-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-slow:active { background: #CCFBF1; }
+.status { margin-top: 10px; font-size: 13px; color: var(--muted); font-weight: 700; min-height: 18px; }
+.status.success { color: #059669; }
+
+/* SECTION HEADER */
+.cat-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.cat-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.cat-actions { display: flex; gap: 8px; }
+.btn-small {
+  font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700;
+  padding: 5px 12px; border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--card); color: var(--muted);
+  cursor: pointer; white-space: nowrap;
+}
+.btn-small:active { background: var(--purple-light); color: var(--purple-dark); }
+.btn-small.danger { border-color: #FECACA; color: var(--red); background: var(--red-light); }
+.btn-small.danger:active { background: #FEE2E2; }
+
+/* WORD GRID */
+.word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.word-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 10px 12px;
+  cursor: pointer; text-align: center;
+  position: relative;
+  min-height: 90px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  transition: transform 0.1s;
+}
+.word-card:active { transform: scale(0.96); background: var(--purple-light); border-color: var(--purple); }
+.word-card.active { border-color: var(--purple); border-width: 2px; background: var(--purple-light); }
+.wc-word { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+.wc-phonetic { font-size: 11px; color: var(--purple); font-weight: 700; }
+.wc-tap { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* DELETE on custom cards — always visible on mobile */
+.btn-del {
+  position: absolute; top: 7px; right: 7px;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--red-light);
+  border: 1.5px solid #FECACA;
+  color: var(--red);
+  font-size: 14px; font-weight: 800;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.btn-del:active { background: var(--red); color: #fff; }
+
+/* ADD SECTION */
+.add-section {
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.add-label { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+.add-row { display: flex; gap: 8px; }
+.add-input {
+  flex: 1;
+  font-family: 'Nunito', sans-serif; font-size: 16px;
+  padding: 0 14px;
+  height: var(--touch);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--bg); color: var(--text);
+  outline: none;
+}
+.add-input:focus { border-color: var(--purple); }
+.btn-add {
+  font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800;
+  height: var(--touch); padding: 0 20px;
+  background: var(--purple); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.btn-add:active { background: var(--purple-dark); }
+
+/* CLEAR ALL ROW */
+.clear-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 10px;
+}
+.clear-hint { font-size: 12px; color: var(--muted); }
+.btn-clear-all {
+  font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #FECACA;
+  background: var(--red-light); color: var(--red);
+  cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-clear-all:active { background: #FEE2E2; }
+
+.empty-msg { text-align: center; font-size: 14px; color: var(--muted); padding: 2rem 0; }
+.free-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 1rem; }
+
+/* confirm overlay */
+.confirm-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,0.45);
+  align-items: flex-end; justify-content: center;
+}
+.confirm-overlay.show { display: flex; }
+.confirm-sheet {
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  padding: 24px 20px 36px;
+  width: 100%; max-width: 600px;
+  text-align: center;
+}
+.confirm-sheet h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+.confirm-sheet p { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+.confirm-btns { display: flex; gap: 10px; }
+.confirm-btns button {
+  flex: 1; height: 52px;
+  font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800;
+  border-radius: var(--radius-sm); border: none; cursor: pointer;
+}
+.btn-cancel-confirm { background: var(--bg); color: var(--text); }
+.btn-confirm-delete { background: var(--red); color: #fff; }
+.btn-confirm-delete:active { background: #B91C1C; }
+
+@media (min-width: 480px) {
+  .word-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .btn-del { opacity: 0; }
+  .word-card:hover .btn-del { opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="hero-icon">🔊</span>
+  <h1>Pronunciation Helper</h1>
+  <p>Tap any word to hear it spoken clearly</p>
+</div>
+
+<div class="container">
+
+  <div class="voice-card">
+    <div class="voice-row">
+      <span class="voice-label">🎙️ Female voice</span>
+      <select id="voiceSelect"><option>Loading voices...</option></select>
+    </div>
+    <div class="voice-row">
+      <button class="btn-test" style="flex:1" onclick="testVoice()">▶ Test this voice</button>
+    </div>
+  </div>
+
+  <div class="tabs-wrap" id="tabs"></div>
+
+  <div class="detail-card" id="detailCard">
+    <div class="detail-word" id="detailWord"></div>
+    <div class="detail-phonetic" id="detailPhonetic"></div>
+    <div class="detail-tip" id="detailTip"></div>
+    <div class="btn-row">
+      <button class="btn-speak" id="btnNormal" onclick="speakWord(1)">🔊 Hear normally</button>
+      <button class="btn-slow" onclick="speakWord(0.55)">🐢 Hear slowly</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div id="wordSection"></div>
+
+  <div class="add-section">
+    <div class="add-label">➕ Add your own word</div>
+    <div class="add-row">
+      <input class="add-input" id="newWord" placeholder="Type any word..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <button class="btn-add" onclick="addWord()">Add</button>
+    </div>
+    <div class="clear-row" id="clearRow" style="display:none">
+      <span class="clear-hint" id="clearHint"></span>
+      <button class="btn-clear-all" onclick="confirmClearAll()">🗑️ Clear all my words</button>
+    </div>
+  </div>
+
+  <div class="free-note">🔒 100% free · works offline · uses your device's built-in voice</div>
+</div>
+
+<!-- confirm sheet -->
+<div class="confirm-overlay" id="confirmOverlay" onclick="closeConfirm(event)">
+  <div class="confirm-sheet">
+    <h3>Clear all your words?</h3>
+    <p id="confirmMsg">This will remove all the words you added. This cannot be undone.</p>
+    <div class="confirm-btns">
+      <button class="btn-cancel-confirm" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-confirm-delete" onclick="clearAll()">Yes, clear all</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const categories = {
+  "Common": [
+    { word:"Hello", phonetic:"heh-LOH", tip:"Say 'heh' softly, then stress 'LOH' at the end." },
+    { word:"Thank you", phonetic:"THANK-yoo", tip:"Tongue between teeth for 'th'. Then 'yoo' like 'you'." },
+    { word:"Water", phonetic:"WAW-ter", tip:"'WAW' like 'law', then soft 'ter'." },
+    { word:"Please", phonetic:"PLEEZ", tip:"Blend 'pl', then a long 'eez' sound." },
+    { word:"Sorry", phonetic:"SAW-ree", tip:"'SAW' like sawing wood, then 'ree'." },
+    { word:"Yes", phonetic:"YES", tip:"Short and clear — 'y' then 'es' like 'less'." },
+    { word:"No", phonetic:"NOH", tip:"One smooth sound — hold the 'oh' a moment." },
+    { word:"Good morning", phonetic:"GOOD MOR-ning", tip:"Stress 'MOR', then soft 'ning'." },
+  ],
+  "Numbers": [
+    { word:"One", phonetic:"WUN", tip:"Sounds like 'won'. Starts with a 'w' sound, not 'o'." },
+    { word:"Two", phonetic:"TOO", tip:"Sounds like 'to'. The 'w' is completely silent." },
+    { word:"Three", phonetic:"THREE", tip:"Tongue between teeth for 'th', then say 'ree'." },
+    { word:"Four", phonetic:"FOR", tip:"Sounds just like 'for'. One smooth sound." },
+    { word:"Five", phonetic:"FYV", tip:"'F' then 'iye' like eye, then 'v'." },
+    { word:"Six", phonetic:"SIX", tip:"'S' + 'ix'. Short and clear." },
+    { word:"Seven", phonetic:"SEV-en", tip:"Stress on 'SEV', then soft 'en'." },
+    { word:"Eight", phonetic:"AYT", tip:"The 'gh' is silent. Rhymes with 'late'." },
+    { word:"Nine", phonetic:"NYN", tip:"Like 'mine' but with 'n'." },
+    { word:"Ten", phonetic:"TEN", tip:"'T' then 'en' like 'hen'." },
+  ],
+  "Family": [
+    { word:"Mother", phonetic:"MUH-ther", tip:"'MUH' like 'mug', then 'ther' — tongue between teeth." },
+    { word:"Father", phonetic:"FAH-ther", tip:"'FAH' like 'far', then 'ther'." },
+    { word:"Sister", phonetic:"SIS-ter", tip:"'SIS' rhymes with 'miss', then 'ter'." },
+    { word:"Brother", phonetic:"BRUH-ther", tip:"'BRUH' like 'brush', then 'ther'." },
+    { word:"Baby", phonetic:"BAY-bee", tip:"'BAY' like the sea bay, then 'bee'." },
+    { word:"Child", phonetic:"CHYLD", tip:"'ch' sound, then 'ild' like 'mild'." },
+    { word:"Family", phonetic:"FAM-ih-lee", tip:"Three parts: 'FAM' + 'ih' + 'lee'." },
+  ],
+  "Health": [
+    { word:"Doctor", phonetic:"DOK-ter", tip:"'DOK' rhymes with 'rock', then soft 'ter'." },
+    { word:"Medicine", phonetic:"MED-ih-sin", tip:"Three parts: 'MED' + 'ih' + 'sin'." },
+    { word:"Hungry", phonetic:"HUNG-gree", tip:"'HUNG' like 'lung', then 'gree'." },
+    { word:"Tired", phonetic:"TY-erd", tip:"'TY' like 'tie', then soft 'erd'." },
+    { word:"Sick", phonetic:"SIK", tip:"Short and sharp — 'sss' then 'ik'." },
+    { word:"Help", phonetic:"HELP", tip:"'h' then 'elp' like 'yelp'." },
+  ],
+  "School": [
+    { word:"Teacher", phonetic:"TEE-cher", tip:"'TEE' like the letter T, then 'cher'." },
+    { word:"Book", phonetic:"BOOK", tip:"Short 'oo' — like 'look', not 'moon'." },
+    { word:"Write", phonetic:"RYT", tip:"The 'w' is silent. Like 'right'." },
+    { word:"Read", phonetic:"REED", tip:"Long 'ee' — rhymes with 'seed'." },
+    { word:"Learn", phonetic:"LERN", tip:"'L' then 'ern' — rhymes with 'earn'." },
+    { word:"Study", phonetic:"STUH-dee", tip:"'STUH' then 'dee'." },
+    { word:"Pencil", phonetic:"PEN-sil", tip:"'PEN' like the writing pen, then 'sil'." },
+  ],
+  "Colors": [
+    { word:"Red", phonetic:"RED", tip:"'R' then 'ed' like 'bed'." },
+    { word:"Blue", phonetic:"BLOO", tip:"'bl' blend, then 'oo' like 'moon'." },
+    { word:"Green", phonetic:"GREE-N", tip:"'gr' blend, then 'een' like 'seen'." },
+    { word:"Yellow", phonetic:"YEL-oh", tip:"Stress 'YEL', then soft 'oh'." },
+    { word:"White", phonetic:"WYT", tip:"'W' then 'ite' like 'bite'." },
+    { word:"Black", phonetic:"BLAK", tip:"'bl' blend, then 'ak' like 'back'." },
+    { word:"Orange", phonetic:"OR-inj", tip:"'OR' then 'inj' — not 'ange'." },
+  ],
+};
+
+const synth = window.speechSynthesis;
+let femaleVoices = [], selectedVoice = null;
+let currentWord = null, currentCategory = "Common";
+let customWords = [], collapsed = {};
+
+function loadVoices() {
+  const all = synth.getVoices();
+  const fNames = ['samantha','victoria','karen','moira','tessa','veena','fiona','zira','susan','linda','kate','eva','alice','amelie','alva','anna','clara','nora','sara','hazel','female','woman','girl'];
+  femaleVoices = all.filter(v => fNames.some(f => v.name.toLowerCase().includes(f)) && v.lang.startsWith('en'));
+  if (!femaleVoices.length) femaleVoices = all.filter(v => v.lang.startsWith('en'));
+  if (!femaleVoices.length) femaleVoices = all;
+  const sel = document.getElementById('voiceSelect');
+  sel.innerHTML = '';
+  femaleVoices.forEach((v, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = v.name.replace('Microsoft ','').replace(' Desktop','').replace(' Online (Natural)',' ✦');
+    sel.appendChild(o);
+  });
+  selectedVoice = femaleVoices[0];
+  sel.onchange = () => { selectedVoice = femaleVoices[+sel.value]; };
+}
+if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
+setTimeout(loadVoices, 300);
+
+function testVoice() {
+  cancel();
+  const u = new SpeechSynthesisUtterance("Hello! This is how I sound.");
+  u.voice = selectedVoice; u.lang = selectedVoice?.lang || 'en-US'; u.rate = 1; u.pitch = 1.05;
+  setTimeout(() => synth.speak(u), 80);
+}
+function cancel() { if (synth.speaking) synth.cancel(); }
+
+function renderTabs() {
+  const c = document.getElementById('tabs');
+  c.innerHTML = '';
+  Object.keys(categories).forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (cat === currentCategory ? ' active' : '');
+    b.textContent = cat;
+    b.onclick = () => { currentCategory = cat; renderTabs(); renderSection(); };
+    c.appendChild(b);
+  });
+  if (customWords.length) {
+    const b = document.createElement('button');
+    b.className = 'tab' + (currentCategory === '__my__' ? ' active' : '');
+    b.textContent = 'My Words (' + customWords.length + ')';
+    b.onclick = () => { currentCategory = '__my__'; renderTabs(); renderSection(); };
+    c.appendChild(b);
+  }
+}
+
+function renderSection() {
+  const section = document.getElementById('wordSection');
+  section.innerHTML = '';
+  const isMy = currentCategory === '__my__';
+  const words = isMy ? customWords : (categories[currentCategory] || []);
+
+  if (!words.length) {
+    section.innerHTML = '<div class="empty-msg">No words here yet.<br>Add one below 👇</div>';
+    updateClearRow(); return;
+  }
+
+  const isCol = collapsed[currentCategory];
+  const hdr = document.createElement('div'); hdr.className = 'cat-header';
+  const title = document.createElement('span'); title.className = 'cat-title';
+  title.textContent = isMy ? '⭐ My words' : currentCategory;
+  const actions = document.createElement('div'); actions.className = 'cat-actions';
+
+  const colBtn = document.createElement('button'); colBtn.className = 'btn-small';
+  colBtn.textContent = isCol ? '▼ Show (' + words.length + ')' : '▲ Hide';
+  colBtn.onclick = () => { collapsed[currentCategory] = !collapsed[currentCategory]; renderSection(); };
+  actions.appendChild(colBtn);
+
+  if (isMy && words.length > 1) {
+    const clrBtn = document.createElement('button'); clrBtn.className = 'btn-small danger';
+    clrBtn.textContent = '🗑 Clear all';
+    clrBtn.onclick = confirmClearAll;
+    actions.appendChild(clrBtn);
+  }
+
+  hdr.appendChild(title); hdr.appendChild(actions); section.appendChild(hdr);
+
+  if (!isCol) {
+    const grid = document.createElement('div'); grid.className = 'word-grid';
+    words.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'word-card' + (currentWord?.word === item.word ? ' active' : '');
+
+      if (isMy || item._custom) {
+        const del = document.createElement('button'); del.className = 'btn-del';
+        del.setAttribute('aria-label', 'Delete ' + item.word);
+        del.textContent = '✕';
+        del.onclick = e => {
+          e.stopPropagation();
+          const realIdx = customWords.indexOf(item);
+          if (realIdx > -1) customWords.splice(realIdx, 1);
+          if (currentWord?.word === item.word) { currentWord = null; document.getElementById('detailCard').classList.remove('show'); }
+          renderTabs(); renderSection();
+        };
+        card.appendChild(del);
+      }
+      const inner = document.createElement('div');
+      inner.innerHTML = `<div class="wc-word">${item.word}</div><div class="wc-phonetic">${item.phonetic}</div><div class="wc-tap">🔊 tap to hear</div>`;
+      card.appendChild(inner);
+      card.onclick = () => selectWord(item);
+      grid.appendChild(card);
+    });
+    section.appendChild(grid);
+  }
+  updateClearRow();
+}
+
+function updateClearRow() {
+  const row = document.getElementById('clearRow');
+  const hint = document.getElementById('clearHint');
+  if (customWords.length > 0) {
+    row.style.display = 'flex';
+    hint.textContent = customWords.length + ' word' + (customWords.length > 1 ? 's' : '') + ' added';
+  } else {
+    row.style.display = 'none';
+  }
+}
+
+function selectWord(item) {
+  currentWord = item;
+  document.getElementById('detailWord').textContent = item.word;
+  document.getElementById('detailPhonetic').textContent = item.phonetic;
+  document.getElementById('detailTip').textContent = '💡 ' + item.tip;
+  document.getElementById('detailCard').classList.add('show');
+  document.getElementById('status').textContent = '';
+  document.getElementById('status').className = 'status';
+  renderSection();
+  speakWord(1);
+  document.getElementById('detailCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function speakWord(rate) {
+  if (!currentWord) return;
+  cancel();
+  setTimeout(() => {
+    const u = new SpeechSynthesisUtterance(currentWord.word);
+    if (selectedVoice) u.voice = selectedVoice;
+    u.lang = selectedVoice?.lang || 'en-US'; u.rate = rate; u.pitch = 1.05;
+    const btn = document.getElementById('btnNormal');
+    const st = document.getElementById('status');
+    btn.disabled = true; st.className = 'status';
+    st.textContent = rate < 0.8 ? 'Speaking slowly...' : 'Speaking...';
+    u.onend = () => { btn.disabled = false; st.className = 'status success'; st.textContent = '✓ Now you try saying it!'; };
+    u.onerror = () => { btn.disabled = false; st.textContent = 'No sound — check your volume is on.'; };
+    synth.speak(u);
+  }, 80);
+}
+
+function addWord() {
+  const inp = document.getElementById('newWord');
+  const val = inp.value.trim(); if (!val) return;
+  customWords.push({ word: val, phonetic: '(tap to hear)', tip: 'Tap "Hear normally" to listen to this word.', _custom: true });
+  inp.value = '';
+  currentCategory = '__my__';
+  renderTabs(); renderSection();
+  selectWord(customWords[customWords.length - 1]);
+}
+
+document.getElementById('newWord').addEventListener('keydown', e => { if (e.key === 'Enter') addWord(); });
+
+function confirmClearAll() {
+  document.getElementById('confirmMsg').textContent = 'This will remove all ' + customWords.length + ' word' + (customWords.length > 1 ? 's' : '') + ' you added. Cannot be undone.';
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+function closeConfirm(e) {
+  if (!e || e.target === document.getElementById('confirmOverlay')) {
+    document.getElementById('confirmOverlay').classList.remove('show');
+  }
+}
+function clearAll() {
+  customWords = [];
+  currentWord = null;
+  document.getElementById('detailCard').classList.remove('show');
+  document.getElementById('confirmOverlay').classList.remove('show');
+  if (currentCategory === '__my__') currentCategory = 'Common';
+  renderTabs(); renderSection();
+}
+
+renderTabs(); renderSection();
+</script>
+</body>
+</html>
