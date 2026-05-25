@@ -38,6 +38,32 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
 .hero h1 { font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 5px; position: relative; }
 .hero p  { font-size: 0.92rem; color: rgba(255,255,255,0.85); position: relative; }
 
+/* LANGUAGE TOGGLE */
+.lang-toggle-wrap {
+  display: flex; justify-content: center;
+  margin-top: 16px; position: relative; z-index: 2;
+}
+.lang-toggle {
+  background: rgba(255,255,255,0.18);
+  border-radius: 999px;
+  padding: 4px;
+  display: flex; gap: 4px;
+}
+.lang-btn {
+  font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+  padding: 8px 16px; border-radius: 999px;
+  border: none; cursor: pointer;
+  color: rgba(255,255,255,0.8);
+  background: transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.lang-btn.active {
+  background: #fff;
+  color: var(--purple-dark);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
 /* CONTAINER */
 .container { padding: 0 14px; max-width: 600px; margin: 0 auto; }
 
@@ -99,14 +125,47 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
 }
 .detail-card.show { display: block; }
 .detail-word { font-size: 2.2rem; font-weight: 800; color: var(--text); margin-bottom: 2px; line-height: 1.1; }
+.detail-nepali-word { font-size: 1.3rem; font-weight: 800; color: #D97706; margin-bottom: 2px; }
 .detail-phonetic { font-size: 1rem; color: var(--purple); font-weight: 700; margin-bottom: 12px; letter-spacing: 0.04em; }
 .detail-tip {
   font-size: 14px; color: var(--muted); line-height: 1.65;
   background: var(--purple-light);
   padding: 12px 14px;
   border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+}
+.detail-nepali-tip {
+  font-size: 14px; color: #92400E; line-height: 1.65;
+  background: #FFFBEB;
+  border: 1.5px solid #FDE68A;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+}
+.detail-example {
+  font-size: 13px; line-height: 1.7;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
   margin-bottom: 14px;
 }
+.detail-example.en {
+  background: #F0F9FF;
+  border: 1.5px solid #BAE6FD;
+  color: #0369A1;
+}
+.detail-example.np {
+  background: #FFF7ED;
+  border: 1.5px solid #FED7AA;
+  color: #C2410C;
+}
+.detail-example.both {
+  background: linear-gradient(135deg, #F0F9FF, #FFF7ED);
+  border: 1.5px solid #BAE6FD;
+  color: var(--text);
+}
+.example-en { color: #0369A1; font-weight: 700; display: block; margin-bottom: 4px; }
+.example-np { color: #C2410C; font-weight: 700; display: block; }
+
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn-speak {
   flex: 1; min-width: 140px;
@@ -165,10 +224,11 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
 .word-card:active { transform: scale(0.96); background: var(--purple-light); border-color: var(--purple); }
 .word-card.active { border-color: var(--purple); border-width: 2px; background: var(--purple-light); }
 .wc-word { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+.wc-nepali { font-size: 0.85rem; font-weight: 800; color: #D97706; }
 .wc-phonetic { font-size: 11px; color: var(--purple); font-weight: 700; }
 .wc-tap { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
-/* DELETE on custom cards — always visible on mobile */
+/* DELETE on custom cards */
 .btn-del {
   position: absolute; top: 7px; right: 7px;
   width: 26px; height: 26px;
@@ -273,6 +333,13 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
   <span class="hero-icon">🔊</span>
   <h1>Pronunciation Helper</h1>
   <p>Tap any word to hear it spoken clearly</p>
+  <div class="lang-toggle-wrap">
+    <div class="lang-toggle">
+      <button class="lang-btn" id="btnEn" onclick="setLang('en')">🇬🇧 English</button>
+      <button class="lang-btn active" id="btnBoth" onclick="setLang('both')">🌐 दुवै / Both</button>
+      <button class="lang-btn" id="btnNp" onclick="setLang('np')">🇳🇵 नेपाली</button>
+    </div>
+  </div>
 </div>
 
 <div class="container">
@@ -291,8 +358,11 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
 
   <div class="detail-card" id="detailCard">
     <div class="detail-word" id="detailWord"></div>
+    <div class="detail-nepali-word" id="detailNepaliWord"></div>
     <div class="detail-phonetic" id="detailPhonetic"></div>
     <div class="detail-tip" id="detailTip"></div>
+    <div class="detail-nepali-tip" id="detailNepaliTip"></div>
+    <div class="detail-example" id="detailExample"></div>
     <div class="btn-row">
       <button class="btn-speak" id="btnNormal" onclick="speakWord(1)">🔊 Hear normally</button>
       <button class="btn-slow" onclick="speakWord(0.55)">🐢 Hear slowly</button>
@@ -303,11 +373,12 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
   <div id="wordSection"></div>
 
   <div class="add-section">
-    <div class="add-label">➕ Add your own word</div>
+    <div class="add-label">➕ Add your own word / आफ्नो शब्द थप्नुहोस्</div>
     <div class="add-row">
-      <input class="add-input" id="newWord" placeholder="Type any word..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
-      <button class="btn-add" onclick="addWord()">Add</button>
+      <input class="add-input" id="newWord" placeholder="Type any English word..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <button class="btn-add" id="btnAdd" onclick="addWord()">Add</button>
     </div>
+    <div id="translateStatus" style="display:none; margin-top:10px; font-size:13px; font-weight:700; color: var(--purple);"></div>
     <div class="clear-row" id="clearRow" style="display:none">
       <span class="clear-hint" id="clearHint"></span>
       <button class="btn-clear-all" onclick="confirmClearAll()">🗑️ Clear all my words</button>
@@ -332,68 +403,78 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
 <script>
 const categories = {
   "Common": [
-    { word:"Hello", phonetic:"heh-LOH", tip:"Say 'heh' softly, then stress 'LOH' at the end." },
-    { word:"Thank you", phonetic:"THANK-yoo", tip:"Tongue between teeth for 'th'. Then 'yoo' like 'you'." },
-    { word:"Water", phonetic:"WAW-ter", tip:"'WAW' like 'law', then soft 'ter'." },
-    { word:"Please", phonetic:"PLEEZ", tip:"Blend 'pl', then a long 'eez' sound." },
-    { word:"Sorry", phonetic:"SAW-ree", tip:"'SAW' like sawing wood, then 'ree'." },
-    { word:"Yes", phonetic:"YES", tip:"Short and clear — 'y' then 'es' like 'less'." },
-    { word:"No", phonetic:"NOH", tip:"One smooth sound — hold the 'oh' a moment." },
-    { word:"Good morning", phonetic:"GOOD MOR-ning", tip:"Stress 'MOR', then soft 'ning'." },
+    { word:"Hello", phonetic:"heh-LOH", tip:"Say 'heh' softly, then stress 'LOH' at the end.", nepali:"नमस्ते", nepaliTip:"यो अभिवादनको शब्द हो — भेट्दा भन्ने शब्द।", exampleEn:"\"Hello! How are you?\"", exampleNp:"\"नमस्ते! तपाईं कस्तो हुनुहुन्छ?\"" },
+    { word:"Thank you", phonetic:"THANK-yoo", tip:"Tongue between teeth for 'th'. Then 'yoo' like 'you'.", nepali:"धन्यवाद", nepaliTip:"कसैले केही गरिदिएमा भन्ने शब्द।", exampleEn:"\"Thank you for your help.\"", exampleNp:"\"तपाईंको सहायताका लागि धन्यवाद।\"" },
+    { word:"Water", phonetic:"WAW-ter", tip:"'WAW' like 'law', then soft 'ter'.", nepali:"पानी", nepaliTip:"हामीले पिउने तरल पदार्थ।", exampleEn:"\"Can I have some water please?\"", exampleNp:"\"मलाई अलिकति पानी दिनुस् न।\"" },
+    { word:"Please", phonetic:"PLEEZ", tip:"Blend 'pl', then a long 'eez' sound.", nepali:"कृपया", nepaliTip:"विनम्रतापूर्वक केही माग्दा भन्ने शब्द।", exampleEn:"\"Please sit down.\"", exampleNp:"\"कृपया बस्नुहोस्।\"" },
+    { word:"Sorry", phonetic:"SAW-ree", tip:"'SAW' like sawing wood, then 'ree'.", nepali:"माफ गर्नुस्", nepaliTip:"गल्ती भएमा भन्ने शब्द।", exampleEn:"\"Sorry, I was late.\"", exampleNp:"\"माफ गर्नुस्, म ढिलो भएँ।\"" },
+    { word:"Yes", phonetic:"YES", tip:"Short and clear — 'y' then 'es' like 'less'.", nepali:"हो / हजुर", nepaliTip:"सहमति जनाउने शब्द।", exampleEn:"\"Yes, I understand.\"", exampleNp:"\"हो, मैले बुझेँ।\"" },
+    { word:"No", phonetic:"NOH", tip:"One smooth sound — hold the 'oh' a moment.", nepali:"होइन / नहुने", nepaliTip:"अस्वीकार गर्ने शब्द।", exampleEn:"\"No, thank you.\"", exampleNp:"\"होइन, धन्यवाद।\"" },
+    { word:"Good morning", phonetic:"GOOD MOR-ning", tip:"Stress 'MOR', then soft 'ning'.", nepali:"शुभ प्रभात", nepaliTip:"बिहान भेट्दा भन्ने अभिवादन।", exampleEn:"\"Good morning! Did you sleep well?\"", exampleNp:"\"शुभ प्रभात! राम्रोसँग निद्रा लाग्यो?\"" },
   ],
   "Numbers": [
-    { word:"One", phonetic:"WUN", tip:"Sounds like 'won'. Starts with a 'w' sound, not 'o'." },
-    { word:"Two", phonetic:"TOO", tip:"Sounds like 'to'. The 'w' is completely silent." },
-    { word:"Three", phonetic:"THREE", tip:"Tongue between teeth for 'th', then say 'ree'." },
-    { word:"Four", phonetic:"FOR", tip:"Sounds just like 'for'. One smooth sound." },
-    { word:"Five", phonetic:"FYV", tip:"'F' then 'iye' like eye, then 'v'." },
-    { word:"Six", phonetic:"SIX", tip:"'S' + 'ix'. Short and clear." },
-    { word:"Seven", phonetic:"SEV-en", tip:"Stress on 'SEV', then soft 'en'." },
-    { word:"Eight", phonetic:"AYT", tip:"The 'gh' is silent. Rhymes with 'late'." },
-    { word:"Nine", phonetic:"NYN", tip:"Like 'mine' but with 'n'." },
-    { word:"Ten", phonetic:"TEN", tip:"'T' then 'en' like 'hen'." },
+    { word:"One", phonetic:"WUN", tip:"Sounds like 'won'. Starts with a 'w' sound, not 'o'.", nepali:"एक", nepaliTip:"पहिलो संख्या।", exampleEn:"\"I have one brother.\"", exampleNp:"\"मेरो एक जना भाइ छ।\"" },
+    { word:"Two", phonetic:"TOO", tip:"Sounds like 'to'. The 'w' is completely silent.", nepali:"दुई", nepaliTip:"दोस्रो संख्या।", exampleEn:"\"I need two cups.\"", exampleNp:"\"मलाई दुईटा कप चाहिन्छ।\"" },
+    { word:"Three", phonetic:"THREE", tip:"Tongue between teeth for 'th', then say 'ree'.", nepali:"तीन", nepaliTip:"तेस्रो संख्या।", exampleEn:"\"There are three children.\"", exampleNp:"\"त्यहाँ तीन जना बच्चा छन्।\"" },
+    { word:"Four", phonetic:"FOR", tip:"Sounds just like 'for'. One smooth sound.", nepali:"चार", nepaliTip:"चौथो संख्या।", exampleEn:"\"I wake up at four.\"", exampleNp:"\"म चार बजे उठ्छु।\"" },
+    { word:"Five", phonetic:"FYV", tip:"'F' then 'iye' like eye, then 'v'.", nepali:"पाँच", nepaliTip:"पाँचौं संख्या।", exampleEn:"\"Five minutes please.\"", exampleNp:"\"पाँच मिनेट कृपया।\"" },
+    { word:"Six", phonetic:"SIX", tip:"'S' + 'ix'. Short and clear.", nepali:"छ", nepaliTip:"छैटौं संख्या।", exampleEn:"\"The shop opens at six.\"", exampleNp:"\"पसल छ बजे खुल्छ।\"" },
+    { word:"Seven", phonetic:"SEV-en", tip:"Stress on 'SEV', then soft 'en'.", nepali:"सात", nepaliTip:"सातौं संख्या।", exampleEn:"\"Seven days in a week.\"", exampleNp:"\"एक हप्तामा सात दिन हुन्छन्।\"" },
+    { word:"Eight", phonetic:"AYT", tip:"The 'gh' is silent. Rhymes with 'late'.", nepali:"आठ", nepaliTip:"आठौं संख्या।", exampleEn:"\"I sleep for eight hours.\"", exampleNp:"\"म आठ घण्टा सुत्छु।\"" },
+    { word:"Nine", phonetic:"NYN", tip:"Like 'mine' but with 'n'.", nepali:"नौ", nepaliTip:"नवौं संख्या।", exampleEn:"\"Nine months.\"", exampleNp:"\"नौ महिना।\"" },
+    { word:"Ten", phonetic:"TEN", tip:"'T' then 'en' like 'hen'.", nepali:"दश", nepaliTip:"दशौं संख्या।", exampleEn:"\"Ten rupees.\"", exampleNp:"\"दश रुपैयाँ।\"" },
   ],
   "Family": [
-    { word:"Mother", phonetic:"MUH-ther", tip:"'MUH' like 'mug', then 'ther' — tongue between teeth." },
-    { word:"Father", phonetic:"FAH-ther", tip:"'FAH' like 'far', then 'ther'." },
-    { word:"Sister", phonetic:"SIS-ter", tip:"'SIS' rhymes with 'miss', then 'ter'." },
-    { word:"Brother", phonetic:"BRUH-ther", tip:"'BRUH' like 'brush', then 'ther'." },
-    { word:"Baby", phonetic:"BAY-bee", tip:"'BAY' like the sea bay, then 'bee'." },
-    { word:"Child", phonetic:"CHYLD", tip:"'ch' sound, then 'ild' like 'mild'." },
-    { word:"Family", phonetic:"FAM-ih-lee", tip:"Three parts: 'FAM' + 'ih' + 'lee'." },
+    { word:"Mother", phonetic:"MUH-ther", tip:"'MUH' like 'mug', then 'ther' — tongue between teeth.", nepali:"आमा", nepaliTip:"जन्म दिने महिला अभिभावक।", exampleEn:"\"My mother is very kind.\"", exampleNp:"\"मेरी आमा धेरै दयालु हुनुहुन्छ।\"" },
+    { word:"Father", phonetic:"FAH-ther", tip:"'FAH' like 'far', then 'ther'.", nepali:"बुवा", nepaliTip:"पुरुष अभिभावक।", exampleEn:"\"My father works hard.\"", exampleNp:"\"मेरा बुवा धेरै मेहनत गर्नुहुन्छ।\"" },
+    { word:"Sister", phonetic:"SIS-ter", tip:"'SIS' rhymes with 'miss', then 'ter'.", nepali:"दिदी / बहिनी", nepaliTip:"आफूभन्दा ठूली — दिदी, सानी — बहिनी।", exampleEn:"\"My sister is funny.\"", exampleNp:"\"मेरी दिदी रमाइली छिन्।\"" },
+    { word:"Brother", phonetic:"BRUH-ther", tip:"'BRUH' like 'brush', then 'ther'.", nepali:"दाइ / भाइ", nepaliTip:"आफूभन्दा ठूलो — दाइ, सानो — भाइ।", exampleEn:"\"My brother is tall.\"", exampleNp:"\"मेरो दाइ अग्लो छ।\"" },
+    { word:"Baby", phonetic:"BAY-bee", tip:"'BAY' like the sea bay, then 'bee'.", nepali:"शिशु / बच्चा", nepaliTip:"सानो बालबालिका।", exampleEn:"\"The baby is sleeping.\"", exampleNp:"\"बच्चा सुतिरहेको छ।\"" },
+    { word:"Child", phonetic:"CHYLD", tip:"'ch' sound, then 'ild' like 'mild'.", nepali:"बच्चा", nepaliTip:"साना केटाकेटी।", exampleEn:"\"Every child is special.\"", exampleNp:"\"हरेक बच्चा विशेष हुन्छ।\"" },
+    { word:"Family", phonetic:"FAM-ih-lee", tip:"Three parts: 'FAM' + 'ih' + 'lee'.", nepali:"परिवार", nepaliTip:"आमा, बुवा र बच्चाहरूको समूह।", exampleEn:"\"I love my family.\"", exampleNp:"\"म आफ्नो परिवारलाई माया गर्छु।\"" },
   ],
   "Health": [
-    { word:"Doctor", phonetic:"DOK-ter", tip:"'DOK' rhymes with 'rock', then soft 'ter'." },
-    { word:"Medicine", phonetic:"MED-ih-sin", tip:"Three parts: 'MED' + 'ih' + 'sin'." },
-    { word:"Hungry", phonetic:"HUNG-gree", tip:"'HUNG' like 'lung', then 'gree'." },
-    { word:"Tired", phonetic:"TY-erd", tip:"'TY' like 'tie', then soft 'erd'." },
-    { word:"Sick", phonetic:"SIK", tip:"Short and sharp — 'sss' then 'ik'." },
-    { word:"Help", phonetic:"HELP", tip:"'h' then 'elp' like 'yelp'." },
+    { word:"Doctor", phonetic:"DOK-ter", tip:"'DOK' rhymes with 'rock', then soft 'ter'.", nepali:"डाक्टर", nepaliTip:"बिरामी मान्छेको उपचार गर्ने व्यक्ति।", exampleEn:"\"I need to see a doctor.\"", exampleNp:"\"मलाई डाक्टर भेट्नु छ।\"" },
+    { word:"Medicine", phonetic:"MED-ih-sin", tip:"Three parts: 'MED' + 'ih' + 'sin'.", nepali:"औषधि", nepaliTip:"बिरामी भएमा खाने वा लगाउने कुरा।", exampleEn:"\"Take your medicine daily.\"", exampleNp:"\"प्रतिदिन औषधि खानुहोस्।\"" },
+    { word:"Hungry", phonetic:"HUNG-gree", tip:"'HUNG' like 'lung', then 'gree'.", nepali:"भोकाएको", nepaliTip:"खाना खान मन लाग्ने अवस्था।", exampleEn:"\"I am very hungry.\"", exampleNp:"\"म धेरै भोकाएको छु।\"" },
+    { word:"Tired", phonetic:"TY-erd", tip:"'TY' like 'tie', then soft 'erd'.", nepali:"थाकेको", nepaliTip:"काम गरेर शरीर ढिला भएको अवस्था।", exampleEn:"\"I feel very tired today.\"", exampleNp:"\"आज म धेरै थाकेको छु।\"" },
+    { word:"Sick", phonetic:"SIK", tip:"Short and sharp — 'sss' then 'ik'.", nepali:"बिरामी", nepaliTip:"शरीर राम्रो नभएको अवस्था।", exampleEn:"\"My child is sick.\"", exampleNp:"\"मेरो बच्चा बिरामी छ।\"" },
+    { word:"Help", phonetic:"HELP", tip:"'h' then 'elp' like 'yelp'.", nepali:"सहायता / मद्दत", nepaliTip:"अरूको सहारा माग्दा भन्ने शब्द।", exampleEn:"\"Please help me.\"", exampleNp:"\"कृपया मलाई मद्दत गर्नुस्।\"" },
   ],
   "School": [
-    { word:"Teacher", phonetic:"TEE-cher", tip:"'TEE' like the letter T, then 'cher'." },
-    { word:"Book", phonetic:"BOOK", tip:"Short 'oo' — like 'look', not 'moon'." },
-    { word:"Write", phonetic:"RYT", tip:"The 'w' is silent. Like 'right'." },
-    { word:"Read", phonetic:"REED", tip:"Long 'ee' — rhymes with 'seed'." },
-    { word:"Learn", phonetic:"LERN", tip:"'L' then 'ern' — rhymes with 'earn'." },
-    { word:"Study", phonetic:"STUH-dee", tip:"'STUH' then 'dee'." },
-    { word:"Pencil", phonetic:"PEN-sil", tip:"'PEN' like the writing pen, then 'sil'." },
+    { word:"Teacher", phonetic:"TEE-cher", tip:"'TEE' like the letter T, then 'cher'.", nepali:"शिक्षक / गुरु", nepaliTip:"पढाउने मान्छे।", exampleEn:"\"My teacher is very patient.\"", exampleNp:"\"मेरा शिक्षक धेरै धैर्यशील हुनुहुन्छ।\"" },
+    { word:"Book", phonetic:"BOOK", tip:"Short 'oo' — like 'look', not 'moon'.", nepali:"किताब", nepaliTip:"पढ्नका लागि कागजहरूको संग्रह।", exampleEn:"\"This is a good book.\"", exampleNp:"\"यो राम्रो किताब हो।\"" },
+    { word:"Write", phonetic:"RYT", tip:"The 'w' is silent. Like 'right'.", nepali:"लेख्नु", nepaliTip:"कलम वा पेन्सिलले कागजमा चिह्न बनाउनु।", exampleEn:"\"Please write your name.\"", exampleNp:"\"कृपया आफ्नो नाम लेख्नुहोस्।\"" },
+    { word:"Read", phonetic:"REED", tip:"Long 'ee' — rhymes with 'seed'.", nepali:"पढ्नु", nepaliTip:"किताब वा कागजका अक्षर हेरेर बुझ्नु।", exampleEn:"\"I like to read books.\"", exampleNp:"\"मलाई किताब पढ्न मन पर्छ।\"" },
+    { word:"Learn", phonetic:"LERN", tip:"'L' then 'ern' — rhymes with 'earn'.", nepali:"सिक्नु", nepaliTip:"नयाँ कुरा जान्नु।", exampleEn:"\"I want to learn English.\"", exampleNp:"\"म अंग्रेजी सिक्न चाहन्छु।\"" },
+    { word:"Study", phonetic:"STUH-dee", tip:"'STUH' then 'dee'.", nepali:"पढाइ गर्नु", nepaliTip:"ध्यान दिएर पढ्नु।", exampleEn:"\"I study every evening.\"", exampleNp:"\"म हरेक साँझ पढाइ गर्छु।\"" },
+    { word:"Pencil", phonetic:"PEN-sil", tip:"'PEN' like the writing pen, then 'sil'.", nepali:"पेन्सिल", nepaliTip:"लेख्न र कोर्न प्रयोग गरिने उपकरण।", exampleEn:"\"Do you have a pencil?\"", exampleNp:"\"तपाईंसँग पेन्सिल छ?\"" },
   ],
   "Colors": [
-    { word:"Red", phonetic:"RED", tip:"'R' then 'ed' like 'bed'." },
-    { word:"Blue", phonetic:"BLOO", tip:"'bl' blend, then 'oo' like 'moon'." },
-    { word:"Green", phonetic:"GREE-N", tip:"'gr' blend, then 'een' like 'seen'." },
-    { word:"Yellow", phonetic:"YEL-oh", tip:"Stress 'YEL', then soft 'oh'." },
-    { word:"White", phonetic:"WYT", tip:"'W' then 'ite' like 'bite'." },
-    { word:"Black", phonetic:"BLAK", tip:"'bl' blend, then 'ak' like 'back'." },
-    { word:"Orange", phonetic:"OR-inj", tip:"'OR' then 'inj' — not 'ange'." },
+    { word:"Red", phonetic:"RED", tip:"'R' then 'ed' like 'bed'.", nepali:"रातो", nepaliTip:"आगो र रगतको रंग।", exampleEn:"\"I like red flowers.\"", exampleNp:"\"मलाई रातो फूल मन पर्छ।\"" },
+    { word:"Blue", phonetic:"BLOO", tip:"'bl' blend, then 'oo' like 'moon'.", nepali:"नीलो", nepaliTip:"आकाश र समुद्रको रंग।", exampleEn:"\"The sky is blue.\"", exampleNp:"\"आकाश नीलो छ।\"" },
+    { word:"Green", phonetic:"GREE-N", tip:"'gr' blend, then 'een' like 'seen'.", nepali:"हरियो", nepaliTip:"घाँस र रूखपातको रंग।", exampleEn:"\"The grass is green.\"", exampleNp:"\"घाँस हरियो छ।\"" },
+    { word:"Yellow", phonetic:"YEL-oh", tip:"Stress 'YEL', then soft 'oh'.", nepali:"पहेंलो", nepaliTip:"सूर्य र केराको रंग।", exampleEn:"\"Bananas are yellow.\"", exampleNp:"\"केरा पहेंलो हुन्छ।\"" },
+    { word:"White", phonetic:"WYT", tip:"'W' then 'ite' like 'bite'.", nepali:"सेतो", nepaliTip:"दूध र हिउँको रंग।", exampleEn:"\"Snow is white.\"", exampleNp:"\"हिउँ सेतो हुन्छ।\"" },
+    { word:"Black", phonetic:"BLAK", tip:"'bl' blend, then 'ak' like 'back'.", nepali:"कालो", nepaliTip:"रातको अँध्यारोको रंग।", exampleEn:"\"The night sky is black.\"", exampleNp:"\"रातको आकाश कालो छ।\"" },
+    { word:"Orange", phonetic:"OR-inj", tip:"'OR' then 'inj' — not 'ange'.", nepali:"सुन्तला रंग", nepaliTip:"सुन्तला फलको रंग।", exampleEn:"\"Oranges are orange colored.\"", exampleNp:"\"सुन्तला सुन्तला रंगको हुन्छ।\"" },
   ],
 };
 
+let langMode = 'both'; // 'en', 'np', 'both'
 const synth = window.speechSynthesis;
 let femaleVoices = [], selectedVoice = null;
 let currentWord = null, currentCategory = "Common";
 let customWords = [], collapsed = {};
+
+function setLang(mode) {
+  langMode = mode;
+  document.getElementById('btnEn').classList.toggle('active', mode === 'en');
+  document.getElementById('btnBoth').classList.toggle('active', mode === 'both');
+  document.getElementById('btnNp').classList.toggle('active', mode === 'np');
+  if (currentWord) renderDetailCard(currentWord);
+  renderSection();
+}
 
 function loadVoices() {
   const all = synth.getVoices();
@@ -442,6 +523,52 @@ function renderTabs() {
   }
 }
 
+function renderDetailCard(item) {
+  const showEn = langMode === 'en' || langMode === 'both';
+  const showNp = langMode === 'np' || langMode === 'both';
+
+  document.getElementById('detailWord').textContent = showEn ? item.word : '';
+  document.getElementById('detailWord').style.display = showEn ? 'block' : 'none';
+
+  const nepaliWordEl = document.getElementById('detailNepaliWord');
+  nepaliWordEl.textContent = (showNp && item.nepali) ? item.nepali : '';
+  nepaliWordEl.style.display = (showNp && item.nepali) ? 'block' : 'none';
+
+  document.getElementById('detailPhonetic').textContent = showEn ? item.phonetic : '';
+
+  const tipEl = document.getElementById('detailTip');
+  tipEl.textContent = showEn ? '💡 ' + item.tip : '';
+  tipEl.style.display = showEn ? 'block' : 'none';
+
+  const nepaliTipEl = document.getElementById('detailNepaliTip');
+  if (showNp && item.nepaliTip) {
+    nepaliTipEl.textContent = '💡 ' + item.nepaliTip;
+    nepaliTipEl.style.display = 'block';
+  } else {
+    nepaliTipEl.style.display = 'none';
+  }
+
+  const exEl = document.getElementById('detailExample');
+  if (item.exampleEn || item.exampleNp) {
+    if (langMode === 'both') {
+      exEl.className = 'detail-example both';
+      exEl.innerHTML = (item.exampleEn ? `<span class="example-en">🇬🇧 ${item.exampleEn}</span>` : '') +
+                       (item.exampleNp ? `<span class="example-np">🇳🇵 ${item.exampleNp}</span>` : '');
+    } else if (langMode === 'en' && item.exampleEn) {
+      exEl.className = 'detail-example en';
+      exEl.innerHTML = `<span class="example-en">🇬🇧 ${item.exampleEn}</span>`;
+    } else if (langMode === 'np' && item.exampleNp) {
+      exEl.className = 'detail-example np';
+      exEl.innerHTML = `<span class="example-np">🇳🇵 ${item.exampleNp}</span>`;
+    } else {
+      exEl.innerHTML = '';
+    }
+    exEl.style.display = 'block';
+  } else {
+    exEl.style.display = 'none';
+  }
+}
+
 function renderSection() {
   const section = document.getElementById('wordSection');
   section.innerHTML = '';
@@ -475,7 +602,7 @@ function renderSection() {
 
   if (!isCol) {
     const grid = document.createElement('div'); grid.className = 'word-grid';
-    words.forEach((item, idx) => {
+    words.forEach((item) => {
       const card = document.createElement('div');
       card.className = 'word-card' + (currentWord?.word === item.word ? ' active' : '');
 
@@ -492,8 +619,16 @@ function renderSection() {
         };
         card.appendChild(del);
       }
+
+      const showEn = langMode === 'en' || langMode === 'both';
+      const showNp = langMode === 'np' || langMode === 'both';
+
       const inner = document.createElement('div');
-      inner.innerHTML = `<div class="wc-word">${item.word}</div><div class="wc-phonetic">${item.phonetic}</div><div class="wc-tap">🔊 tap to hear</div>`;
+      inner.innerHTML =
+        (showEn ? `<div class="wc-word">${item.word}</div>` : '') +
+        (showNp && item.nepali ? `<div class="wc-nepali">${item.nepali}</div>` : '') +
+        (showEn ? `<div class="wc-phonetic">${item.phonetic}</div>` : '') +
+        `<div class="wc-tap">🔊 tap to hear</div>`;
       card.appendChild(inner);
       card.onclick = () => selectWord(item);
       grid.appendChild(card);
@@ -516,9 +651,7 @@ function updateClearRow() {
 
 function selectWord(item) {
   currentWord = item;
-  document.getElementById('detailWord').textContent = item.word;
-  document.getElementById('detailPhonetic').textContent = item.phonetic;
-  document.getElementById('detailTip').textContent = '💡 ' + item.tip;
+  renderDetailCard(item);
   document.getElementById('detailCard').classList.add('show');
   document.getElementById('status').textContent = '';
   document.getElementById('status').className = 'status';
@@ -538,20 +671,67 @@ function speakWord(rate) {
     const st = document.getElementById('status');
     btn.disabled = true; st.className = 'status';
     st.textContent = rate < 0.8 ? 'Speaking slowly...' : 'Speaking...';
-    u.onend = () => { btn.disabled = false; st.className = 'status success'; st.textContent = '✓ Now you try saying it!'; };
+    u.onend = () => { btn.disabled = false; st.className = 'status success'; st.textContent = '✓ Now you try saying it! / अब तपाईंले भन्नुहोस्!'; };
     u.onerror = () => { btn.disabled = false; st.textContent = 'No sound — check your volume is on.'; };
     synth.speak(u);
   }, 80);
 }
 
-function addWord() {
+async function addWord() {
   const inp = document.getElementById('newWord');
   const val = inp.value.trim(); if (!val) return;
-  customWords.push({ word: val, phonetic: '(tap to hear)', tip: 'Tap "Hear normally" to listen to this word.', _custom: true });
+  const btn = document.getElementById('btnAdd');
+  const statusEl = document.getElementById('translateStatus');
+
+  // disable while translating
+  btn.disabled = true; inp.disabled = true;
+  statusEl.style.display = 'block';
+  statusEl.style.color = 'var(--purple)';
+  statusEl.textContent = '🔄 Getting Nepali translation...';
+
+  let nepali = '', nepaliTip = '', exampleNp = '';
+
+  try {
+    // Translate the word
+    const wordRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(val)}&langpair=en|ne`);
+    const wordData = await wordRes.json();
+    nepali = wordData?.responseData?.translatedText || '';
+
+    // Translate a simple example sentence
+    const exRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent('I use ' + val + ' every day.')}&langpair=en|ne`);
+    const exData = await exRes.json();
+    exampleNp = exData?.responseData?.translatedText || '';
+
+    // Translate a simple tip
+    const tipRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent('This word means ' + val + ' in English.')}&langpair=en|ne`);
+    const tipData = await tipRes.json();
+    nepaliTip = tipData?.responseData?.translatedText || '';
+
+    statusEl.style.color = '#059669';
+    statusEl.textContent = '✓ Nepali translation added! / नेपाली अनुवाद थपियो!';
+  } catch(e) {
+    statusEl.style.color = 'var(--red)';
+    statusEl.textContent = '⚠️ No internet — word added without translation.';
+  }
+
+  customWords.push({
+    word: val,
+    phonetic: '(tap to hear)',
+    tip: 'Tap "Hear normally" to listen to this word.',
+    nepali: nepali,
+    nepaliTip: nepaliTip,
+    exampleEn: 'I use ' + val + ' every day.',
+    exampleNp: exampleNp,
+    _custom: true
+  });
+
   inp.value = '';
+  btn.disabled = false; inp.disabled = false;
   currentCategory = '__my__';
   renderTabs(); renderSection();
   selectWord(customWords[customWords.length - 1]);
+
+  setTimeout(() => { statusEl.style.display = 'none'; }, 3000);
 }
 
 document.getElementById('newWord').addEventListener('keydown', e => { if (e.key === 'Enter') addWord(); });
